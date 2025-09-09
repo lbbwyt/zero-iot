@@ -8,7 +8,6 @@ import (
 	"zeroiot/internal/consumer/redis_consumer"
 	"zeroiot/internal/dao"
 	"zeroiot/internal/gateway"
-	"zeroiot/internal/message_bus"
 	"zeroiot/internal/service"
 	"zeroiot/pkg/db"
 )
@@ -55,6 +54,8 @@ func main() {
 	go deviceSimulate()     // 模拟设备上报
 
 	redisConsumer := redis_consumer.NewRedisConsumer(database, producService)
-	redisConsumer.Consume(message_bus.UpSubAllTopic)
+	redisConsumer.Run()
+
+	select {}
 
 }

@@ -20,11 +20,14 @@ func (b *MemBus) Publish(topic string, payload interface{}) error {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
 
+	mType := GetMessageType(topic)
+
 	msg := Message{
-		ID:      Uuid(),
-		Topic:   topic,
-		Payload: payload,
-		TS:      time.Now(),
+		ID:          Uuid(),
+		MessageType: mType,
+		Topic:       topic,
+		Payload:     payload,
+		TS:          time.Now(),
 	}
 	for pattern, chs := range b.subs {
 		if !TopicMatch(pattern, topic) {

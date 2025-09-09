@@ -8,6 +8,11 @@ import (
 const (
 	UpPubTopic    = "iot/%s/%s/up"
 	UpSubAllTopic = "iot/+/+/up"
+
+	OnlinePubTopic    = "iot/%s/%s/online"
+	OnlineSubAllTopic = "iot/+/+/online"
+
+	OfflineTopic = "iot/%s/%s/offline"
 )
 
 var (

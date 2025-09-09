@@ -1,7 +1,7 @@
 package gateway
 
 type Transport interface {
-	Listen(addr string) error
+	Listen() error
 	Close() error
 }
 

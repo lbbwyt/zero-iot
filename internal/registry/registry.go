@@ -25,3 +25,15 @@ type Registry interface {
 	Lookup(deviceID string) (*Session, bool)
 	Heartbeat(deviceID string) error
 }
+
+var (
+	registryCenter = NewMemRegistry()
+)
+
+func Online(deviceId string, s *Session) error {
+	return registryCenter.Register(deviceId, s)
+}
+
+func GetOnlineDevice(deviceID string) (*Session, bool) {
+	return registryCenter.Lookup(deviceID)
+}

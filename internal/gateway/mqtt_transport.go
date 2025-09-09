@@ -7,6 +7,7 @@ import (
 	"strings"
 	"zeroiot/internal/message_bus"
 	"zeroiot/internal/protocol"
+	"zeroiot/internal/registry"
 	"zeroiot/internal/service"
 )
 
@@ -30,17 +31,53 @@ func (m *MqttTransport) Listen() error {
 	//订阅上行消息， topic: "iot/+/+/up"
 	m.cli.Subscribe(message_bus.UpSubAllTopic, 1, func(c mqtt.Client, msg mqtt.Message) {
 
-		log.Infof("recv message from mqtt server: 【%s】", msg.Topic())
+		log.Infof("recv up  message from mqtt server: 【%s】", msg.Topic())
 
 		parts := strings.Split(msg.Topic(), "/")
-		m.handler(&RawMessage{
+		productKey := parts[1]
+		deviceId := parts[2]
+		_, ok := registry.GetOnlineDevice(deviceId)
+		if !ok {
+			m.online(productKey, deviceId, c)
+		}
+
+		topic := fmt.Sprintf(message_bus.UpPubTopic, productKey, deviceId)
+		m.handler(topic, &RawMessage{
 			Network: "mqtt",
-			Product: parts[1],
-			Device:  parts[2],
+			Product: productKey,
+			Device:  deviceId,
 			Payload: msg.Payload(),
 		})
 	})
+
+	//订阅上线消息， topic: "iot/+/+/online"
+	m.cli.Subscribe(message_bus.OnlineSubAllTopic, 1, func(c mqtt.Client, msg mqtt.Message) {
+
+		log.Infof("recv online message from mqtt server: 【%s】", msg.Topic())
+		parts := strings.Split(msg.Topic(), "/")
+		productKey := parts[1]
+		deviceId := parts[2]
+		m.online(productKey, deviceId, c)
+	})
+
 	return nil
+}
+
+func (m *MqttTransport) online(productKey string, deviceId string, c mqtt.Client) {
+	registry.Online(deviceId, &registry.Session{
+		Meta: registry.SessionMeta{
+			DeviceId: deviceId,
+			Network:  "mqtt",
+		},
+		Client: c,
+	})
+	topic := fmt.Sprintf(message_bus.OnlinePubTopic, productKey, deviceId)
+	m.handler(topic, &RawMessage{
+		Network: "mqtt",
+		Product: productKey,
+		Device:  deviceId,
+		Payload: []byte("{}"),
+	})
 }
 
 func (m *MqttTransport) Close() error {
@@ -48,11 +85,8 @@ func (m *MqttTransport) Close() error {
 	return nil
 }
 
-func (m *MqttTransport) handler(rawMsg *RawMessage) {
+func (m *MqttTransport) handler(topic string, rawMsg *RawMessage) {
 	productKey := rawMsg.Product
-	deviceId := rawMsg.Device
-
-	topic := fmt.Sprintf(message_bus.UpPubTopic, productKey, deviceId)
 
 	ma := make(map[string]interface{})
 	productInfo := m.productService.FindByKey(productKey)
