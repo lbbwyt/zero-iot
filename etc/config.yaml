@@ -1,0 +1,25 @@
+debug: true
+db:
+  mysql:
+    addr: 127.0.0.1:3306
+    db: testdb
+    username: root
+    password: root123
+  redis:
+    addr: 127.0.0.1:6379
+    db: 1
+    password: redis123
+    read_timeout: 200
+    write_timeout: 200
+    key_prefix: iot
+http:
+  port: 18080
+
+
+mqtt:
+  addr: tcp://127.0.0.1:1883
+  username:
+  password:
+  keep_alive: 60
+  ping_timeout: 3
+

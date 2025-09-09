@@ -1,0 +1,81 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-iot
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: testdb
+      MYSQL_USER: user
+      MYSQL_PASSWORD: pass123
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - backend
+
+  redis:
+    image:  redis/redis-stack:latest
+    container_name:  redis-iot
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass redis123
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - backend
+
+  emqx:
+    image: emqx/emqx:5.8.0
+    container_name: emqx-iot
+    restart: unless-stopped
+    environment:
+      EMQX_NODE_NAME: emqx@node1
+      EMQX_LOADED_PLUGINS: "emqx_recon,emqx_retainer,emqx_management,emqx_dashboard"
+    ports:
+      - 1883:1883   # TCP MQTT
+      - 8883:8883   # SSL MQTT
+      - 8083:8083   # WebSocket
+      - 18083:18083 # Web 控制台
+    volumes:
+      - emqx_data:/opt/emqx/data
+      - emqx_log:/opt/emqx/log
+    healthcheck:
+      test: [ "CMD", "emqx", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - backend
+
+volumes:
+  mysql_data:
+  redis_data:
+  emqx_data:
+  emqx_log:
+
+networks:
+  backend:
+    driver: bridge
+
+
+
+#    启动
+#    docker compose up -d
+#    连接串
+#    MySQL: user:pass123@tcp(127.0.0.1:3306)/testdb
+#    Redis: redis://:redis123@127.0.0.1:6379/0
+#    关闭并清数据
+#    docker compose down -v
