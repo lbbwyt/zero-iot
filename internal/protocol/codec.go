@@ -46,7 +46,7 @@ func init() {
 	RegisterProtocol(byteCodec.Name(), byteCodec)
 
 	fmt.Println("************************load codec plugin************************")
-
+	// todo 暂未测试，  后续实现用户可以通过web上传协议对应的so文件到服务器， 激活后， 加载并进行注册
 	dir := conf.GConfig.Codec.Path
 	if dir != "" {
 		entries, err := os.ReadDir(dir) // 仅当前目录
