@@ -1,16 +1,25 @@
 package registry
 
+type NetWork string
+
+const (
+	NetWorkMQTT = "mqtt"
+	NetWorkTcp  = "tcp"
+	NetWorkUdp  = "udp"
+)
+
 type SessionMeta struct {
-	DeviceId string
-	Network  string // mqtt / tcp / udp
-	ClientID string // mqtt 需要
-	Remote   string // TCP/UDP 远端地址
-	Extra    string `json:"extra,omitempty"` // 任意扩展字段
+	DeviceId   string `json:"device_id"`
+	ProductKey string `json:"product_key"`
+	Network    string `json:"network"`         // mqtt / tcp / udp
+	ClientID   string `json:"client_id"`       // mqtt 需要
+	Remote     string `json:"remote"`          // TCP/UDP 远端地址
+	Extra      string `json:"extra,omitempty"` // 任意扩展字段
 }
 
 // Session 内部使用，不可序列化
 type Session struct {
-	Meta   SessionMeta // 嵌套元数据
+	Meta   SessionMeta `json:"meta"` // 嵌套元数据
 	Client interface{} // 真实句柄
 	// 具体类型断言：
 	//   *mqtt.Client  (network == "mqtt")

@@ -66,8 +66,9 @@ func (m *MqttTransport) Listen() error {
 func (m *MqttTransport) online(productKey string, deviceId string, c mqtt.Client) {
 	registry.Online(deviceId, &registry.Session{
 		Meta: registry.SessionMeta{
-			DeviceId: deviceId,
-			Network:  "mqtt",
+			DeviceId:   deviceId,
+			ProductKey: productKey,
+			Network:    "mqtt",
 		},
 		Client: c,
 	})

@@ -28,8 +28,12 @@ func GetProtocol(protocolId string) (Codec, bool) {
 }
 
 func init() {
-	fmt.Println("************************init json Codec************************")
 	jsonCodec := &JSONCodec{}
+	byteCodec := &BinaryCodecExample{}
+	fmt.Println("************************init json Codec************************")
 	// 默认注册json 编解码器
 	RegisterProtocol(jsonCodec.Name(), jsonCodec)
+
+	fmt.Println("************************init byte Codec************************")
+	RegisterProtocol(byteCodec.Name(), byteCodec)
 }
