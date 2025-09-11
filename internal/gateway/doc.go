@@ -12,7 +12,7 @@ package gateway
 //parts := strings.Split(msg.Topic(), "/")
 //productKey, deviceName := parts[0], parts[1]
 //
-//decoded, _ := codec.Decode(msg.Payload())
+//decoded, _ := codec_plugin.Decode(msg.Payload())
 //repo.SaveData(productKey, deviceName, decoded)
 
 //做法 2：报文头带身份（TCP/UDP/私有协议）
@@ -21,6 +21,6 @@ package gateway
 //Codec 解码前，网关先把头切出来：
 //deviceID := binary.BigEndian.Uint16(frame[0:2])
 //payload  := frame[2:]
-//decoded, _ := codec.Decode(payload)
+//decoded, _ := codec_plugin.Decode(payload)
 //productKey := repo.ProductOf(deviceID)
 //repo.SaveData(productKey, strconv.Itoa(int(deviceID)), decoded)

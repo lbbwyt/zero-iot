@@ -22,7 +22,7 @@ type TcpClient struct {
 func (c *TcpClient) HandlerConn(m *TcpTransport) {
 	codec, ok := protocol.GetProtocol(m.protocolId)
 	if !ok {
-		log.Warnf("codec does not exist，  ProtocolId:%s", m.protocolId)
+		log.Warnf("codec_plugin does not exist，  ProtocolId:%s", m.protocolId)
 		return
 	}
 	conn := c.session.Client.(net.Conn)

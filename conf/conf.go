@@ -39,12 +39,17 @@ type Config struct {
 		Mysql Mysql `yaml:"mysql"`
 		Redis Redis `yaml:"redis"`
 	} `yaml:"db"`
-	WebServer Web  `yaml:"http"`
-	Mqtt      Mqtt `yaml:"mqtt"`
+	WebServer Web   `yaml:"http"`
+	Mqtt      Mqtt  `yaml:"mqtt"`
+	Codec     Codec `yaml:"codec"`
 }
 
 type Web struct {
 	Port string `yaml:"port"`
+}
+
+type Codec struct {
+	Path string `yaml:"path"`
 }
 
 var GConfig *Config

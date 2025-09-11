@@ -23,3 +23,6 @@ mqtt:
   keep_alive: 60
   ping_timeout: 3
 
+
+codec:
+  path:

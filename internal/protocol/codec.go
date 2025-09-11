@@ -1,6 +1,14 @@
 package protocol
 
-import "fmt"
+import (
+	"fmt"
+	log "github.com/sirupsen/logrus"
+	"os"
+	"path/filepath"
+	"plugin"
+	"strings"
+	"zeroiot/conf"
+)
 
 // Codec 同时服务「上行解码」与「下行编码」
 type Codec interface {
@@ -36,4 +44,49 @@ func init() {
 
 	fmt.Println("************************init byte Codec************************")
 	RegisterProtocol(byteCodec.Name(), byteCodec)
+
+	fmt.Println("************************load codec plugin************************")
+
+	dir := conf.GConfig.Codec.Path
+	if dir != "" {
+		entries, err := os.ReadDir(dir) // 仅当前目录
+		if err != nil {
+			log.Errorf("load codec plugin error: 【%s】, dir: %s", err.Error(), dir)
+			return
+		}
+		for _, e := range entries {
+			if e.IsDir() {
+				continue // 跳过子目录
+			}
+			name := e.Name()
+			if !strings.HasSuffix(name, ".so") {
+				continue // 只处理 .so
+			}
+			c, err := loadOne(filepath.Join(dir, name))
+			if err != nil {
+				log.Errorf("load codec plugin error: 【%s】, dir: %s", err.Error(), dir)
+				continue
+			}
+			RegisterProtocol(c.Name(), c)
+		}
+
+	}
+
+}
+
+// 加载单个 .so
+func loadOne(fullPath string) (Codec, error) {
+	p, err := plugin.Open(fullPath)
+	if err != nil {
+		return nil, fmt.Errorf("open %s: %w", fullPath, err)
+	}
+	sym, err := p.Lookup("Codec")
+	if err != nil {
+		return nil, fmt.Errorf("lookup Codec in %s: %w", fullPath, err)
+	}
+	c, ok := sym.(Codec)
+	if !ok {
+		return nil, fmt.Errorf("symbol is not Codec interface in %s", fullPath)
+	}
+	return c, nil
 }

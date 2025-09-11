@@ -97,7 +97,7 @@ func (m *MqttTransport) handler(topic string, rawMsg *RawMessage) {
 	}
 	codec, ok := protocol.GetProtocol(productInfo.ProtocolId)
 	if !ok {
-		log.Warnf("codec does not exist， product:%s, protocol:%s", productKey, productInfo.ProtocolId)
+		log.Warnf("codec_plugin does not exist， product:%s, protocol:%s", productKey, productInfo.ProtocolId)
 		return
 	}
 

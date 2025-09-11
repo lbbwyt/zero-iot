@@ -9,5 +9,5 @@ package redis_consumer
 //
 //type DataPoint struct {
 //	Timestamp int64 //系统接受时间
-//	Value     string//codec 解析的map[string] interface{}
+//	Value     string//codec_plugin 解析的map[string] interface{}
 //}
