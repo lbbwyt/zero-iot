@@ -11,7 +11,7 @@ zeroIot 基于golang开发的极简物联网云平台, 在尽可能不依赖第�
 - message_bus: 内部消息总线， gateway完成设备消息解码后，即可统一发送到消息总线， 由下游组件订阅
 - consumer: 订阅消息总线中设备发送的消息， 并进行持久化或者通过规则引擎进行消息的转发，可自行扩展
 - model: 产品物模型（属性，功能，事件）定义， 
-- rule: 规则引擎， 用于自定义业务编排， 联动配置， 消息转发等(todo)
+- rule: 规则引擎， 用于自定义业务编排， 联动配置， 消息转发等
 - web: 业务管理后台功能， 包括设备管理， 产品管理， 协议管理等(todo)
 
 # 架构
@@ -256,3 +256,60 @@ func Encode(cmd byte, payload []byte) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 ```
+
+
+# 规则引擎
+DSL 定义： 见examples/rule_engine/rule01.json
+
+
+示例代码： 
+```go
+
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"time"
+	"zeroiot/internal/message_bus"
+	"zeroiot/internal/rule_engine"
+)
+
+func main() {
+	bs := loadFile("./examples/rule_engine/rule01.json")
+	ruleChain := &rule_engine.RuleChain{}
+	err := json.Unmarshal(bs, ruleChain)
+	if err != nil {
+		panic(err)
+	}
+
+	engine, err := rule_engine.NewRuleEngine(ruleChain.Metadata)
+
+	msg := rule_engine.RuleMsg{
+		ID:          "test01",
+		MessageType: message_bus.MessageTypeUp,
+		Topic:       "/alarm/product01/device01",
+		Payload:     nil,
+		TS:          time.Time{},
+	}
+	engine.OnMsg(msg)
+
+	for {
+	}
+
+}
+
+// 加载文件
+func loadFile(filePath string) []byte {
+	buf, err := os.ReadFile(filePath)
+	if err != nil {
+		return nil
+	} else {
+		return buf
+	}
+}
+
+```
+
+规则引擎示例执行输出：
+![img_1.png](img_1.png)
