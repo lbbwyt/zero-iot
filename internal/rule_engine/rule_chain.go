@@ -2,20 +2,13 @@ package rule_engine
 
 type RuleChain struct {
 	RuleChain RuleChainBaseInfo `json:"ruleChain"`
-
-	Metadata RuleMetadata `json:"metadata"`
-}
-
-func (rc *RuleChain) Build() {
-
+	Metadata  RuleMetadata      `json:"metadata"`
 }
 
 type RuleChainBaseInfo struct {
-	ID string `json:"id"`
-
+	ID   string `json:"id"`
 	Name string `json:"name"`
-
-	Root bool `json:"root"`
+	Root bool   `json:"root"`
 }
 
 type RuleMetadata struct {

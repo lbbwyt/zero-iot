@@ -26,4 +26,5 @@ func LoadComponent(compType string) IComponent {
 
 func init() {
 	Register("filter_alarm", FilterAlarmComp{})
+	Register("mqtt_client", MqttClientComponent{})
 }

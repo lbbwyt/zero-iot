@@ -12,7 +12,6 @@
         "name": "过滤",
         "debugMode": true,
         "configuration": {
-          "jsScript": "return msg!='bb';"
         }
       },
       {
@@ -26,14 +25,14 @@
       },
       {
         "id": "s3",
-        "type": "filter_alarm",
+        "type": "mqtt_client",
         "name": "推送数据",
         "debugMode": true,
         "configuration": {
-          "restEndpointUrlPattern": "http://192.168.216.21:9099/api/socket/msg",
-          "requestMethod": "POST",
-          "maxParallelRequestsCount": 200,
-          "jsScript": ""
+          "addr": "tcp://127.0.0.1:1883",
+          "userName": "",
+          "password": "",
+          "topic": "/alarm/+/+/up"
         }
       }
     ],
