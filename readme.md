@@ -310,6 +310,3 @@ func loadFile(filePath string) []byte {
 }
 
 ```
-
-规则引擎示例执行输出：
-![img_1.png](img_1.png)
